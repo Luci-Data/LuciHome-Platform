@@ -120,6 +120,22 @@
 
     <div class="field-row">
       <div class="field">
+        <label class="field-label" for="profBirthDate">Date of birth</label>
+        <input class="input" id="profBirthDate" type="date" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="profGender">Gender</label>
+        <select class="select" id="profGender" required>
+          <option value="" disabled>Select an option</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="unspecified">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
         <label class="field-label" for="profCountry">Country</label>
         <select class="select" id="profCountry" required>
           <option value="" disabled>Select a country</option>
@@ -142,6 +158,38 @@
           <span class="track"></span>
         </label>
         <span>Show my phone number on my public listings</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Account type</label>
+      <div class="type-toggle" id="profAccountTypeToggle">
+        <button type="button" class="type-toggle-btn active" data-value="private"><i class="fa-solid fa-user"></i> Private</button>
+        <button type="button" class="type-toggle-btn" data-value="agent"><i class="fa-solid fa-id-badge"></i> Real estate agent</button>
+      </div>
+    </div>
+
+    <div id="profAgentFields" style="display:none">
+      <div class="field">
+        <label class="field-label" for="profAgency">Agency name <span style="font-weight:400;color:var(--text-muted)">(leave blank if independent)</span></label>
+        <input class="input" id="profAgency" type="text" placeholder="e.g. Century21 Bucharest">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Specialties</label>
+        <div class="feature-grid" id="profSpecialtiesGrid">
+          <label class="feature-chk"><input type="checkbox" value="sales"><i class="fa-solid fa-tag"></i> Sales</label>
+          <label class="feature-chk"><input type="checkbox" value="rentals"><i class="fa-solid fa-key"></i> Rentals</label>
+          <label class="feature-chk"><input type="checkbox" value="land"><i class="fa-solid fa-mountain-sun"></i> Land</label>
+          <label class="feature-chk"><input type="checkbox" value="houses"><i class="fa-solid fa-house"></i> Houses</label>
+          <label class="feature-chk"><input type="checkbox" value="commercial"><i class="fa-solid fa-building"></i> Commercial</label>
+          <label class="feature-chk"><input type="checkbox" value="new_developments"><i class="fa-solid fa-trowel-bricks"></i> New developments</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="profAgentBio">About you as an agent</label>
+        <textarea class="textarea" id="profAgentBio" rows="4" maxlength="600" placeholder="Tell buyers about your experience, areas you cover, languages you speak…"></textarea>
       </div>
     </div>
 
@@ -201,6 +249,12 @@
     </div>
     <div class="modal-body">
       <form id="registerForm">
+        <label class="field-label">Account type</label>
+        <div class="type-toggle" id="regAccountTypeToggle" style="margin-bottom:18px">
+          <button type="button" class="type-toggle-btn active" data-value="private"><i class="fa-solid fa-user"></i> Private</button>
+          <button type="button" class="type-toggle-btn" data-value="agent"><i class="fa-solid fa-id-badge"></i> Real estate agent</button>
+        </div>
+
         <div class="field-row">
           <div class="field">
             <label class="field-label" for="regFirstName">First name</label>
@@ -269,6 +323,30 @@
               <span class="track"></span>
             </label>
             <span>Show my phone number on my public listings</span>
+          </div>
+        </div>
+
+        <div id="regAgentFields" style="display:none">
+          <div class="field">
+            <label class="field-label" for="regAgency">Agency name <span style="font-weight:400;color:var(--text-muted)">(leave blank if independent)</span></label>
+            <input class="input" id="regAgency" type="text" placeholder="e.g. Century21 Bucharest">
+          </div>
+
+          <div class="field">
+            <label class="field-label">Specialties</label>
+            <div class="feature-grid" id="regSpecialtiesGrid">
+              <label class="feature-chk"><input type="checkbox" value="sales"><i class="fa-solid fa-tag"></i> Sales</label>
+              <label class="feature-chk"><input type="checkbox" value="rentals"><i class="fa-solid fa-key"></i> Rentals</label>
+              <label class="feature-chk"><input type="checkbox" value="land"><i class="fa-solid fa-mountain-sun"></i> Land</label>
+              <label class="feature-chk"><input type="checkbox" value="houses"><i class="fa-solid fa-house"></i> Houses</label>
+              <label class="feature-chk"><input type="checkbox" value="commercial"><i class="fa-solid fa-building"></i> Commercial</label>
+              <label class="feature-chk"><input type="checkbox" value="new_developments"><i class="fa-solid fa-trowel-bricks"></i> New developments</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="regAgentBio">About you as an agent</label>
+            <textarea class="textarea" id="regAgentBio" rows="4" maxlength="600" placeholder="Tell buyers about your experience, areas you cover, languages you speak…"></textarea>
           </div>
         </div>
 

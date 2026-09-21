@@ -97,6 +97,31 @@ img.mark{
   justify-content:center; padding:0 4px; line-height:1;
 }
 
+/* ---- shared: pill-style toggle buttons + checkbox grid (used on the
+   Add/Edit Listing forms and now the agent registration fields) ---- */
+.type-toggle{ display:flex; gap:10px; margin-bottom:4px; flex-wrap:wrap; }
+.type-toggle-btn{
+  flex:1; min-width:120px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg-surface);
+  cursor:pointer; text-align:center; font-size:13.5px; font-weight:500; color:var(--text-secondary);
+  display:flex; flex-direction:column; align-items:center; gap:6px; transition:border-color .15s, color .15s, background .15s;
+}
+.type-toggle-btn i{ font-size:18px; }
+.type-toggle-btn.active{ border-color:var(--accent); color:var(--accent); background:var(--accent-tint); }
+
+.feature-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px 12px; }
+@media (max-width:700px){ .feature-grid{ grid-template-columns:repeat(2,1fr); } }
+.feature-chk{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border);
+  border-radius:10px; cursor:pointer; font-size:13.5px; color:var(--text-secondary); user-select:none;
+}
+.feature-chk input{ accent-color:var(--accent); width:16px; height:16px; }
+.feature-chk:has(input:checked){ border-color:var(--accent); background:var(--accent-tint); color:var(--text-primary); }
+
+.agent-badge{
+  display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--accent);
+  background:var(--accent-tint); padding:3px 9px; border-radius:20px; margin-left:6px; vertical-align:middle;
+}
+
 .notif-item{ padding:10px 12px; border-radius:6px; cursor:pointer; position:relative; }
 .notif-item:hover{ background:var(--bg-elevated); }
 .notif-item .t{ font-size:13px; font-weight:500; color:var(--text-primary); margin:0 0 2px; padding-right:14px; }

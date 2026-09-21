@@ -13,6 +13,15 @@ const FEATURE_LABELS = {
   pool: { label: 'Swimming pool', icon: 'fa-water-ladder' }
 };
 
+const SPECIALTY_LABELS = {
+  sales: { label: 'Sales', icon: 'fa-tag' },
+  rentals: { label: 'Rentals', icon: 'fa-key' },
+  land: { label: 'Land', icon: 'fa-mountain-sun' },
+  houses: { label: 'Houses', icon: 'fa-house' },
+  commercial: { label: 'Commercial', icon: 'fa-building' },
+  new_developments: { label: 'New developments', icon: 'fa-trowel-bricks' }
+};
+
 document.addEventListener('DOMContentLoaded', async () => {
   await loadFavoriteIds();
   await loadListing();
@@ -108,7 +117,24 @@ async function loadOwner(ownerId, listingId) {
     return;
   }
 
-  document.getElementById('ownerName').textContent = `${owner.first_name} ${owner.last_name}`;
+  document.getElementById('ownerName').firstChild.textContent = `${owner.first_name} ${owner.last_name}`;
+
+  if (owner.is_agent) {
+    document.getElementById('ownerAgentBadge').innerHTML = '<span class="agent-badge"><i class="fa-solid fa-id-badge"></i> Agent</span>';
+    document.getElementById('ownerSub').textContent = owner.agency_name ? owner.agency_name : 'Independent agent';
+
+    const specialtiesBox = document.getElementById('ownerSpecialties');
+    if (owner.specialties && owner.specialties.length > 0) {
+      specialtiesBox.innerHTML = owner.specialties.map((key) => {
+        const meta = SPECIALTY_LABELS[key] || { label: key, icon: 'fa-circle-check' };
+        return `<span class="feature-pill"><i class="fa-solid ${meta.icon}"></i> ${meta.label}</span>`;
+      }).join('');
+    }
+
+    if (owner.agent_bio) {
+      document.getElementById('ownerBio').textContent = owner.agent_bio;
+    }
+  }
 
   const avatarEl = document.getElementById('ownerAvatar');
   if (owner.avatar_url) {

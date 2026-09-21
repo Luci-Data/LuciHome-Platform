@@ -33,23 +33,48 @@ async function loadProfile(user) {
 
   const { data: profile, error } = await supabaseClient
     .from('profiles')
-    .select('first_name,last_name,country,city,phone,phone_visible,avatar_url')
+    .select('first_name,last_name,birth_date,gender,country,city,phone,phone_visible,is_agent,agency_name,specialties,agent_bio,avatar_url')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
   if (error) {
     showToast('Could not load your profile: ' + error.message, 'danger');
     return;
   }
 
+  if (!profile) {
+    // No profile row (e.g. this account was deactivated before and just
+    // logged back in). Leave the form empty so they can fill it in and
+    // save — that recreates the profile.
+    showToast("We couldn't find your profile details — fill them in below and save to restore your account.", 'success');
+    renderAvatarPreview(null, null, user.email);
+    return;
+  }
+
   document.getElementById('profFirstName').value = profile.first_name || '';
   document.getElementById('profLastName').value = profile.last_name || '';
+  document.getElementById('profBirthDate').value = profile.birth_date || '';
+  document.getElementById('profGender').value = profile.gender || '';
   document.getElementById('profCountry').value = profile.country || '';
   document.getElementById('profCity').value = profile.city || '';
   document.getElementById('profPhone').value = profile.phone || '';
   document.getElementById('profPhoneVisible').checked = !!profile.phone_visible;
 
+  setAccountTypeUI(!!profile.is_agent);
+  document.getElementById('profAgency').value = profile.agency_name || '';
+  document.getElementById('profAgentBio').value = profile.agent_bio || '';
+  (profile.specialties || []).forEach((key) => {
+    const box = document.querySelector(`#profSpecialtiesGrid input[value="${key}"]`);
+    if (box) box.checked = true;
+  });
+
   renderAvatarPreview(profile.avatar_url, profile.first_name, user.email);
+}
+
+function setAccountTypeUI(isAgent) {
+  const buttons = document.querySelectorAll('#profAccountTypeToggle .type-toggle-btn');
+  buttons.forEach((b) => b.classList.toggle('active', b.dataset.value === (isAgent ? 'agent' : 'private')));
+  document.getElementById('profAgentFields').style.display = isAgent ? 'block' : 'none';
 }
 
 function renderAvatarPreview(avatarUrl, firstName, email) {
@@ -69,6 +94,10 @@ function setupProfileForm() {
   });
 
   document.getElementById('avatarInput').addEventListener('change', handleAvatarUpload);
+
+  document.querySelectorAll('#profAccountTypeToggle .type-toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setAccountTypeUI(btn.dataset.value === 'agent'));
+  });
 
   document.getElementById('profileForm').addEventListener('submit', handleProfileSave);
 }
@@ -120,21 +149,38 @@ async function handleAvatarUpload(e) {
 async function handleProfileSave(e) {
   e.preventDefault();
 
+  const birthDate = document.getElementById('profBirthDate').value;
+  if (!isAtLeast18(birthDate)) {
+    showToast('You must be at least 18 years old.', 'danger');
+    return;
+  }
+
   const saveBtn = document.getElementById('profileSave');
   saveBtn.disabled = true;
   saveBtn.textContent = 'Saving…';
 
+  const isAgent = document.querySelector('#profAccountTypeToggle .type-toggle-btn.active')?.dataset.value === 'agent';
+  const specialties = isAgent
+    ? Array.from(document.querySelectorAll('#profSpecialtiesGrid input:checked')).map((c) => c.value)
+    : [];
+
   const { error } = await supabaseClient
     .from('profiles')
-    .update({
+    .upsert({
+      id: currentUserId,
       first_name: document.getElementById('profFirstName').value.trim(),
       last_name: document.getElementById('profLastName').value.trim(),
+      birth_date: birthDate,
+      gender: document.getElementById('profGender').value,
       country: document.getElementById('profCountry').value,
       city: document.getElementById('profCity').value.trim(),
       phone: document.getElementById('profPhone').value.trim(),
-      phone_visible: document.getElementById('profPhoneVisible').checked
-    })
-    .eq('id', currentUserId);
+      phone_visible: document.getElementById('profPhoneVisible').checked,
+      is_agent: isAgent,
+      agency_name: isAgent ? (document.getElementById('profAgency').value.trim() || null) : null,
+      specialties,
+      agent_bio: isAgent ? (document.getElementById('profAgentBio').value.trim() || null) : null
+    });
 
   saveBtn.disabled = false;
   saveBtn.textContent = 'Save changes';

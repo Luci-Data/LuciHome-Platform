@@ -22,6 +22,7 @@ let registrationStep = 'form'; // 'form' or 'verify'
 let pendingRegisterEmail = '';
 let pendingRegisterFirstName = '';
 let pendingProfileData = null;
+let selectedAccountType = 'private'; // 'private' or 'agent'
 
 function setupAuthActions() {
   document.getElementById('registerSubmit').addEventListener('click', () => {
@@ -29,6 +30,7 @@ function setupAuthActions() {
     else handleVerifyRegistration();
   });
   document.getElementById('resendRegCode').addEventListener('click', handleResendRegisterCode);
+  setupAccountTypeToggle();
   document.getElementById('loginSubmit').addEventListener('click', handleLogin);
   document.getElementById('btnLogout').addEventListener('click', handleLogout);
   document.getElementById('btnMyProfile').addEventListener('click', () => {
@@ -60,6 +62,18 @@ function setupAuthActions() {
     if (dropdown.classList.contains('open') && !dropdown.contains(e.target) && e.target !== avatar) {
       dropdown.classList.remove('open');
     }
+  });
+}
+
+function setupAccountTypeToggle() {
+  const buttons = document.querySelectorAll('#regAccountTypeToggle .type-toggle-btn');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedAccountType = btn.dataset.value;
+      document.getElementById('regAgentFields').style.display = selectedAccountType === 'agent' ? 'block' : 'none';
+    });
   });
 }
 
@@ -149,6 +163,11 @@ async function handleRegister() {
   // required, there is no active session right after signUp, so the
   // database's security rules would reject the insert. We stash the data
   // and save it once verifyOtp actually logs the person in.
+  const isAgent = selectedAccountType === 'agent';
+  const specialties = isAgent
+    ? Array.from(document.querySelectorAll('#regSpecialtiesGrid input:checked')).map((c) => c.value)
+    : [];
+
   pendingProfileData = {
     id: userId,
     first_name: firstName,
@@ -158,7 +177,11 @@ async function handleRegister() {
     country: document.getElementById('regCountry').value,
     city: document.getElementById('regCity').value.trim(),
     phone: document.getElementById('regPhone').value.trim(),
-    phone_visible: document.getElementById('regPhoneVisible').checked
+    phone_visible: document.getElementById('regPhoneVisible').checked,
+    is_agent: isAgent,
+    agency_name: isAgent ? (document.getElementById('regAgency').value.trim() || null) : null,
+    specialties,
+    agent_bio: isAgent ? (document.getElementById('regAgentBio').value.trim() || null) : null
   };
 
   // With email confirmation OFF (shouldn't normally happen with this flow,
@@ -264,6 +287,11 @@ function resetRegisterModalStep() {
   document.getElementById('registerForm').style.display = 'block';
   document.getElementById('registerVerifyStep').style.display = 'none';
   document.getElementById('registerSubmit').textContent = 'Create account';
+
+  selectedAccountType = 'private';
+  document.getElementById('regAgentFields').style.display = 'none';
+  const buttons = document.querySelectorAll('#regAccountTypeToggle .type-toggle-btn');
+  buttons.forEach((b) => b.classList.toggle('active', b.dataset.value === 'private'));
 }
 
 async function handleLogin() {
